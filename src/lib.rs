@@ -578,6 +578,34 @@ export!(ReasonmlParser);
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        ReasonmlParser::process(source.to_string(), "reasonml".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        ReasonmlParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("example.re", "", "reasonml"),
+            ("example.rei", "", "reasonml"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "reasonml",
+        language_ids: ["reasonml"],
+        samples: [
+            &ReasonmlParser::example("reasonml".to_string()).old,
+            &ReasonmlParser::example("reasonml".to_string()).new,
+        ],
+        exported_grammar_id: ReasonmlParser::grammar_id,
+        exported_language_ids: ReasonmlParser::language_ids,
+    }
+
     #[test]
     fn value_body_uses_actual_source_columns() {
         let before = "let title = \"old\";\\n";
@@ -600,7 +628,6 @@ mod tests {
         );
     }
 
-    use super::*;
 
     fn labels_by_type(node: &SemanticNode, node_type: &str, labels: &mut Vec<String>) {
         if node.node_type == node_type {
